@@ -1,7 +1,7 @@
 <Project>
 
   <PropertyGroup>
-    <FSharpCoreImplicitPackageVersion>10.1.400</FSharpCoreImplicitPackageVersion>
+    <FSharpCoreImplicitPackageVersion>10.1.404</FSharpCoreImplicitPackageVersion>
   </PropertyGroup>
 
 </Project>

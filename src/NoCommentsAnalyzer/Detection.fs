@@ -55,7 +55,7 @@ let private isWhitespaceToken (info: FSharpTokenInfo) =
     info.CharClass = FSharpTokenCharKind.WhiteSpace
 
 let private scanTokens (fileName: string) (sourceText: ISourceText) (hasShebang: bool) =
-    let tokenizer = FSharpSourceTokenizer([], Some fileName, None, None)
+    let tokenizer = FSharpSourceTokenizer([], Some fileName, None)
     let spans = ResizeArray<range>()
     let mutable firstCodePos: pos option = None
     let mutable state = FSharpTokenizerLexState.Initial
