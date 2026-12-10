@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "automerge": false,
-  "minimumReleaseAge": "7 days"
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": "The fsharp-analyzers tool loads an analyzer only when it was built with the tool's own FSharp.Analyzers.SDK version",
+      "matchPackageNames": ["FSharp.Analyzers.SDK", "FSharp.Analyzers.SDK.Testing", "fsharp-analyzers"],
+      "groupName": "FSharp.Analyzers.SDK"
+    }
+  ]
 }
