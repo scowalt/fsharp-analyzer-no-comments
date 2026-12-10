@@ -10,12 +10,22 @@ analyzers_path="src/NoCommentsAnalyzer/bin/Release/net10.0"
 mkdir -p out
 rm -f out/smoke.sarif out/self.sarif
 
-set +e
-dotnet fsharp-analyzers --project samples/Sample/Sample.fsproj --analyzers-path "$analyzers_path" --report out/smoke.sarif
-sample_exit=$?
-set -e
+run_analyzer() {
+  local project=$1 report=$2
+  set +e
+  analyzer_output=$(dotnet fsharp-analyzers --project "$project" --analyzers-path "$analyzers_path" --report "$report" --verbosity detailed 2>&1)
+  analyzer_exit=$?
+  set -e
+  if [ ! -s "$report" ]; then
+    echo "fsharp-analyzers exited $analyzer_exit and wrote no report for $project"
+    echo "$analyzer_output"
+    exit 1
+  fi
+}
 
-if [ "$sample_exit" -eq 0 ]; then
+run_analyzer samples/Sample/Sample.fsproj out/smoke.sarif
+
+if [ "$analyzer_exit" -eq 0 ]; then
   echo "expected a nonzero exit for the sample project"
   exit 1
 fi
@@ -27,7 +37,13 @@ rules = sorted(r["ruleId"] for r in results)
 assert rules == ["NOCOMMENT001", "NOCOMMENT002"], rules
 EOF
 
-dotnet fsharp-analyzers --project src/NoCommentsAnalyzer/NoCommentsAnalyzer.fsproj --analyzers-path "$analyzers_path" --report out/self.sarif
+run_analyzer src/NoCommentsAnalyzer/NoCommentsAnalyzer.fsproj out/self.sarif
+
+if [ "$analyzer_exit" -ne 0 ]; then
+  echo "fsharp-analyzers exited $analyzer_exit on its own source"
+  echo "$analyzer_output"
+  exit 1
+fi
 
 python3 - out/self.sarif <<'EOF'
 import json, sys
