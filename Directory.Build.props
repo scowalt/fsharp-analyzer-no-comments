@@ -1,0 +1,7 @@
+<Project>
+
+  <PropertyGroup>
+    <FSharpCoreImplicitPackageVersion>10.1.400</FSharpCoreImplicitPackageVersion>
+  </PropertyGroup>
+
+</Project>
