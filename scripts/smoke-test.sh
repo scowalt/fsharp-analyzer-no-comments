@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+package=${1:+$(realpath "$1")}
+
 cd "$(dirname "$0")/.."
 
 dotnet build src/NoCommentsAnalyzer -c Release
 dotnet restore samples/Sample
 
 analyzers_path="src/NoCommentsAnalyzer/bin/Release/net10.0"
+if [ -n "$package" ]; then
+  unpacked=$(mktemp -d)
+  trap 'rm -rf "$unpacked"' EXIT
+  unzip -q "$package" 'analyzers/dotnet/fs/*' -d "$unpacked"
+  analyzers_path="$unpacked/analyzers/dotnet/fs"
+fi
 mkdir -p out
 rm -f out/smoke.sarif out/self.sarif
 
