@@ -98,6 +98,7 @@ Every green push to `main` that changes what ships is published to NuGet by the 
 - [`scripts/release.sh`](scripts/release.sh) packs, runs the smoke test against the packed `.nupkg`, pushes it and waits until NuGet serves it.
 - NuGet, not git, records what was released: each package's nuspec names its commit. The `v*` tag is a label added afterwards. GitHub can refuse the workflow's token a tag when a workflow file changed on `main` in the meantime. The job then logs a warning and still succeeds, and every later run tries the tag again.
 - If `publish` fails, re-run it or let the next push to `main` try.
+- One case needs a second look: a job pushed a version, failed before NuGet served it, and that change was then reverted. The reverted version can still appear on NuGet afterwards. The next push to `main`, or a re-run of the revert's `publish` job, then publishes what `main` holds as a newer version.
 - NuGet versions cannot be replaced or deleted. To withdraw a bad one, unlist it on nuget.org and merge a fix.
 
 See [`GLOSSARY.md`](GLOSSARY.md) for the policy vocabulary and [`docs/adr/`](docs/adr) for design decisions.
