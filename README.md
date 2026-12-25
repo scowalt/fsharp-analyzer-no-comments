@@ -82,6 +82,18 @@ dotnet tool restore
 ./scripts/smoke-test.sh
 ```
 
+`./scripts/smoke-test.sh path/to/package.nupkg` tests the analyzer inside a packed package instead of the local build.
+
 The smoke test runs the real `fsharp-analyzers` CLI against [`samples/Sample`](samples/Sample) (expects one `NOCOMMENT001`, one `NOCOMMENT002`, a host-filtered suppressed hit, and a nonzero exit) and then against this analyzer's own project, which must report zero violations.
+
+## Releases
+
+Every green push to `main` that changes what ships is published to NuGet by the `publish` job in [`ci.yml`](.github/workflows/ci.yml). Nobody tags or bumps a version by hand.
+
+- What ships: `src/NoCommentsAnalyzer`, `Directory.Build.props`, `Directory.Build.targets` and `Directory.Packages.props`. A push that changes none of these since the last `v*` tag publishes nothing. This README is inside the package, so an edit to it reaches NuGet with the next release.
+- The version is the patch after the highest `v*` tag. For a minor or major release, set a higher `<Version>` in [`NoCommentsAnalyzer.fsproj`](src/NoCommentsAnalyzer/NoCommentsAnalyzer.fsproj).
+- [`scripts/release.sh`](scripts/release.sh) packs, runs the smoke test against the packed `.nupkg`, pushes it, waits until NuGet serves it and then creates the tag.
+- If `publish` fails, re-run it. A version that reached NuGet is tagged, not pushed again.
+- NuGet versions cannot be replaced or deleted. To withdraw a bad one, unlist it on nuget.org and merge a fix.
 
 See [`GLOSSARY.md`](GLOSSARY.md) for the policy vocabulary and [`docs/adr/`](docs/adr) for design decisions.
