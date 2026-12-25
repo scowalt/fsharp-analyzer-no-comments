@@ -6,7 +6,7 @@ This repo enforces its own policy on itself: never write comments in F# source, 
 
 ## Releases
 
-Merging to `main` is the release. The `publish` job runs `scripts/release.sh`, which publishes the next patch version to NuGet and creates its `v*` tag when the shipped files changed. Never push a `v*` tag or run `dotnet nuget push` by hand. For a minor or major release, raise `<Version>` in `src/NoCommentsAnalyzer/NoCommentsAnalyzer.fsproj` in the PR. A new file or directory that changes the package's contents goes into the `shipped` list in `scripts/release.sh`. See the README's Releases section.
+Merging to `main` is the release. The `publish` job runs `scripts/release.sh`, which publishes to NuGet when the shipped files differ from the last release there. Never run `dotnet nuget push` by hand. Push a `v*` tag by hand only when the `publish` log says it could not push that tag. For a minor or major release, raise `<Version>` (`X.Y.Z`) in `src/NoCommentsAnalyzer/NoCommentsAnalyzer.fsproj` in the PR. An FSharp.Analyzers.SDK update breaks consumers on the previous `fsharp-analyzers` version, so raise the minor version and add its row to the README's version table in the same PR. A new file or directory that changes the package's contents goes into the `shipped` list in `scripts/release.sh`. See the README's Releases section.
 
 ## Agent skills
 

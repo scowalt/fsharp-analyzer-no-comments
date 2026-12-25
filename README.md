@@ -54,7 +54,14 @@ dotnet fsharp-analyzers \
   --report analysis.sarif
 ```
 
-Install the `fsharp-analyzers` version that equals the FSharp.Analyzers.SDK version the package was built with. For package version `X.Y.Z`, that is the version `dotnet-tools.json` names at the tag [`vX.Y.Z`](https://github.com/scowalt/fsharp-analyzer-no-comments/tags). The tool skips an analyzer built with any other version, reports "Assembly will be skipped", and exits nonzero.
+Install the `fsharp-analyzers` version that equals the FSharp.Analyzers.SDK version the package was built with. The tool skips an analyzer built with any other version, reports "Assembly will be skipped", and exits nonzero.
+
+| `Scowalt.NoCommentsAnalyzer` | `fsharp-analyzers` |
+| --- | --- |
+| 0.1.0 to 0.1.2 | 0.39.2 |
+| 0.2.0 | 0.43.0 |
+
+For a later version, use the version `dotnet-tools.json` names at the commit the package records (`<repository commit="...">` in its nuspec).
 
 The tool exits nonzero on any Error-severity message, so `NOCOMMENT001`/`NOCOMMENT003` fail the build and `NOCOMMENT002` does not. For MSBuild-integrated runs see the [SDK's MSBuild docs](https://ionide.io/FSharp.Analyzers.SDK/content/getting-started/MSBuild.html); with `GeneratePathProperty="true"` on the package reference the analyzers path is `$(PkgScowalt_NoCommentsAnalyzer)/analyzers/dotnet/fs`.
 
@@ -85,10 +92,12 @@ The smoke test runs the real `fsharp-analyzers` CLI against [`samples/Sample`](s
 
 Every green push to `main` that changes what ships is published to NuGet by the `publish` job in [`ci.yml`](.github/workflows/ci.yml). Nobody tags or bumps a version by hand.
 
-- What ships: `src/NoCommentsAnalyzer`, `Directory.Build.props`, `Directory.Build.targets` and `Directory.Packages.props`. A push that changes none of these since the last `v*` tag publishes nothing. This README is inside the package, so an edit to it reaches NuGet with the next release.
-- The version is the patch after the highest `v*` tag. For a minor or major release, set a higher `<Version>` in [`NoCommentsAnalyzer.fsproj`](src/NoCommentsAnalyzer/NoCommentsAnalyzer.fsproj).
-- [`scripts/release.sh`](scripts/release.sh) packs, runs the smoke test against the packed `.nupkg`, pushes it, waits until NuGet serves it and then creates the tag.
-- If `publish` fails, re-run it. A version that reached NuGet is tagged, not pushed again.
+- What ships: `src/NoCommentsAnalyzer`, `Directory.Build.props`, `Directory.Build.targets` and `Directory.Packages.props`. When these match the last release on NuGet, nothing is published. This README is inside the package, so an edit to it reaches NuGet with the next release.
+- A run publishes only what `main` holds at that moment. A late or re-run job publishes nothing if `main`'s shipped files differ from its commit's.
+- The version is the patch after the highest version on NuGet, or `<Version>` in [`NoCommentsAnalyzer.fsproj`](src/NoCommentsAnalyzer/NoCommentsAnalyzer.fsproj) when that is higher, which is how to make a minor or major release. CI fails a `<Version>` that is not `X.Y.Z`.
+- [`scripts/release.sh`](scripts/release.sh) packs, runs the smoke test against the packed `.nupkg`, pushes it and waits until NuGet serves it.
+- NuGet, not git, records what was released: each package's nuspec names its commit. The `v*` tag is a label added afterwards. GitHub can refuse the workflow's token a tag when a workflow file changed on `main` in the meantime. The job then logs a warning and still succeeds, and every later run tries the tag again.
+- If `publish` fails, re-run it or let the next push to `main` try.
 - NuGet versions cannot be replaced or deleted. To withdraw a bad one, unlist it on nuget.org and merge a fix.
 
 See [`GLOSSARY.md`](GLOSSARY.md) for the policy vocabulary and [`docs/adr/`](docs/adr) for design decisions.
