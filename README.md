@@ -54,12 +54,12 @@ dotnet fsharp-analyzers \
   --report analysis.sarif
 ```
 
-Install the `fsharp-analyzers` version that equals the FSharp.Analyzers.SDK version the package was built with. The tool skips an analyzer built with any other version, reports "Assembly will be skipped", and exits nonzero.
+Match `fsharp-analyzers` to the FSharp.Analyzers.SDK version used to build the analyzer. An older tool can skip the analyzer and exit with a nonzero status.
 
 | `Scowalt.NoCommentsAnalyzer` | `fsharp-analyzers` |
 | --- | --- |
-| 0.1.0 to 0.1.2 | 0.39.2 |
-| later than 0.1.2 | 0.43.0 |
+| NuGet releases 0.1.0 to 0.1.2 | 0.39.2 |
+| Built from source | Run `dotnet tool restore` at the commit you built. |
 
 The tool exits nonzero on any Error-severity message, so `NOCOMMENT001`/`NOCOMMENT003` fail the build and `NOCOMMENT002` does not. For MSBuild-integrated runs see the [SDK's MSBuild docs](https://ionide.io/FSharp.Analyzers.SDK/content/getting-started/MSBuild.html); with `GeneratePathProperty="true"` on the package reference the analyzers path is `$(PkgScowalt_NoCommentsAnalyzer)/analyzers/dotnet/fs`.
 
